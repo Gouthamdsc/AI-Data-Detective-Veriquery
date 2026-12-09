@@ -2,7 +2,7 @@
 
 **Course project:** GenAI DSC 90, Project 1, *AI Data Detective: Conversational Business Analyst*
 **Team:** GenAI_DSC90_08: Goutham Kumar Bairoju, Manideep Galipelli, Avila Kumar Rajaboina
-**Document status:** v1.0 proposal (committed before any implementation code)
+**Document status:** v1.0 proposal
 **Repository path:** `docs/proposal.md`
 
 > **Tagline:** *Every number has a receipt.*
@@ -336,7 +336,6 @@ Mapped to the course specification and our design (priority: **M** = must, **S**
 | Item | Detail |
 |---|---|
 | **Primary dataset** | Chinook sample database (digital media store: artists, albums, tracks, genres, customers, invoices, invoice lines, employees) |
-| **Source** | https://github.com/lerocha/chinook-database (official SQL scripts; SQLite build selected) |
 | **Nature** | Fictional sample data; contains no real personal data |
 | **Licence** | The repository publishes the database under a permissive open-source licence. **Action:** the team will re-read the LICENSE file in the repository at the pinned commit and record the exact licence text/version in `docs/data_licence.md` before first use |
 | **Redistribution policy** | We will **not** commit a modified copy of the database. The repository contains a script that downloads the official file and verifies its checksum |
@@ -461,7 +460,6 @@ All three members must be able to explain the full system. Ownership is the *lea
 | **Manideep Galipelli** | LLM pipeline (schema linking, structured SQL planning, repair loop), glossary and clarification engine, numeric verifier, baselines, evaluation harness and statistics, contribution analysis | UI and reports |
 | **Avila Kumar Rajaboina** | Streamlit UI (chat, evidence view, charts), conversation/context UX, saved reports/export, onboarding wizard, ops-dashboard front end, usability study, demo | Query engine |
 
-*(Final assignment is to be confirmed by the team; any change is recorded in `PROGRESS.md`.)*
 
 **Collaboration rules:** short-lived feature branches, PRs reviewed by a non-author, Conventional-Commit-style messages, CI must pass before merge, weekly 30-minute sync, shared decision log in `docs/decisions.md`.
 
@@ -553,12 +551,10 @@ veriquery/
 1. Yu, T., et al. (2018). *Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task.* EMNLP.
 2. Li, J., et al. (2023). *Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs (BIRD).* NeurIPS Datasets & Benchmarks.
 3. Pourreza, M., & Rafiei, D. (2023). *DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction.* NeurIPS.
-4. Chinook Database: https://github.com/lerocha/chinook-database
-5. sqlglot (SQL parser/transpiler): https://github.com/tobymao/sqlglot
-6. SQLite documentation, *URI filenames* and *PRAGMA query_only*: https://www.sqlite.org/
-7. FastAPI: https://fastapi.tiangolo.com/ · Streamlit: https://streamlit.io/ · Plotly: https://plotly.com/python/
+4. sqlglot (SQL parser/transpiler): https://github.com/tobymao/sqlglot
+5. SQLite documentation, *URI filenames* and *PRAGMA query_only*: https://www.sqlite.org/
+6. FastAPI: https://fastapi.tiangolo.com/ · Streamlit: https://streamlit.io/ · Plotly: https://plotly.com/python/
 
-*(Before submission, verify each citation's exact title, venue and year against the original source and add DOIs/URLs.)*
 
 ---
 
