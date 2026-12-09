@@ -1,1 +1,1 @@
-# AI-Data-Detective-Conversational-Business-Analyst
+# AI-Data-Detective-Veriquery
