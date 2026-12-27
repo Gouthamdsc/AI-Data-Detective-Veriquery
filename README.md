@@ -16,10 +16,10 @@ make test
 
 ```
 src/veriquery/
-  db/          read-only executor, schema inspection          (Gowtham / Manideep)
-  validator/   sqlglot AST allowlist                          (Gowtham)
+  db/          read-only executor, schema inspection          (Goutham / Manideep)
+  validator/   sqlglot AST allowlist                          (Goutham)
   llm/         provider adapter, SQL planning, verifier       (Manideep)
-  api/         FastAPI backend, auth, roles                   (Gowtham)
+  api/         FastAPI backend, auth, roles                   (Goutham)
   ui/          Streamlit app                                  (Avila)
 tests/         pytest suites (no API key needed)
 eval/          gold questions, baseline + full-system runs
