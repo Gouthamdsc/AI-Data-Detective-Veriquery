@@ -1,0 +1,194 @@
+# Gold questions 16-30: aggregation, time windows and 3+ table joins.
+# Author: Goutham. Reviewer: Avila (fill in after running each query).
+# Revenue = SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity).
+- id: G16
+  question: What was our revenue in each year?
+  category: time_window
+  order_matters: true
+  gold_sql: |
+    SELECT strftime('%Y', InvoiceDate) AS year, ROUND(SUM(Total), 2) AS revenue
+    FROM Invoice
+    GROUP BY year
+    ORDER BY year
+  author: Goutham
+  reviewer: ""
+- id: G17
+  question: What was the revenue for each month of 2013?
+  category: time_window
+  order_matters: true
+  gold_sql: |
+    SELECT strftime('%m', InvoiceDate) AS month, ROUND(SUM(Total), 2) AS revenue
+    FROM Invoice
+    WHERE InvoiceDate >= '2013-01-01' AND InvoiceDate < '2014-01-01'
+    GROUP BY month
+    ORDER BY month
+  author: Goutham
+  reviewer: ""
+- id: G18
+  question: Which 5 genres generated the most revenue?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT g.Name AS genre, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+    FROM InvoiceLine il
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Genre g ON g.GenreId = t.GenreId
+    GROUP BY g.GenreId
+    ORDER BY revenue DESC, genre
+    LIMIT 5
+  author: Goutham
+  reviewer: ""
+- id: G19
+  question: Which 5 artists generated the most revenue?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT ar.Name AS artist, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+    FROM InvoiceLine il
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Album al ON al.AlbumId = t.AlbumId
+    JOIN Artist ar ON ar.ArtistId = al.ArtistId
+    GROUP BY ar.ArtistId
+    ORDER BY revenue DESC, artist
+    LIMIT 5
+  author: Goutham
+  reviewer: ""
+- id: G20
+  question: Which 10 billing countries brought in the most revenue?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT BillingCountry AS country, ROUND(SUM(Total), 2) AS revenue
+    FROM Invoice
+    GROUP BY BillingCountry
+    ORDER BY revenue DESC, country
+    LIMIT 10
+  author: Goutham
+  reviewer: ""
+- id: G21
+  question: Which quarter of 2012 had the highest revenue?
+  category: time_window
+  order_matters: false
+  gold_sql: |
+    SELECT (CAST(strftime('%m', InvoiceDate) AS INTEGER) + 2) / 3 AS quarter,
+           ROUND(SUM(Total), 2) AS revenue
+    FROM Invoice
+    WHERE InvoiceDate >= '2012-01-01' AND InvoiceDate < '2013-01-01'
+    GROUP BY quarter
+    ORDER BY revenue DESC
+    LIMIT 1
+  author: Goutham
+  reviewer: ""
+- id: G22
+  question: How many different customers made a purchase in 2010?
+  category: time_window
+  order_matters: false
+  gold_sql: |
+    SELECT COUNT(DISTINCT CustomerId) AS customers
+    FROM Invoice
+    WHERE InvoiceDate >= '2010-01-01' AND InvoiceDate < '2011-01-01'
+  author: Goutham
+  reviewer: ""
+- id: G23
+  question: How many distinct tracks have been sold at least once?
+  category: aggregation
+  order_matters: false
+  gold_sql: SELECT COUNT(DISTINCT TrackId) AS tracks_sold FROM InvoiceLine
+  author: Goutham
+  reviewer: ""
+- id: G24
+  question: How much revenue came from the customers of each sales support agent?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT e.FirstName || ' ' || e.LastName AS agent, ROUND(SUM(i.Total), 2) AS revenue
+    FROM Employee e
+    JOIN Customer c ON c.SupportRepId = e.EmployeeId
+    JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY e.EmployeeId
+    ORDER BY revenue DESC, agent
+  author: Goutham
+  reviewer: ""
+- id: G25
+  question: What is the average invoice value by billing country, for countries with at least 10 invoices?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT BillingCountry AS country, COUNT(*) AS invoices, ROUND(AVG(Total), 2) AS avg_invoice
+    FROM Invoice
+    GROUP BY BillingCountry
+    HAVING COUNT(*) >= 10
+    ORDER BY avg_invoice DESC, country
+  author: Goutham
+  reviewer: ""
+- id: G26
+  question: Which playlists contain the most tracks?
+  category: join
+  order_matters: false
+  notes: Two different playlists are both named "Music" and tie at the maximum; both must be returned (group by PlaylistId, not by name).
+  gold_sql: |
+    WITH p AS (
+      SELECT pl.PlaylistId, pl.Name AS playlist, COUNT(*) AS tracks
+      FROM Playlist pl JOIN PlaylistTrack pt ON pt.PlaylistId = pl.PlaylistId
+      GROUP BY pl.PlaylistId
+    )
+    SELECT PlaylistId, playlist, tracks
+    FROM p
+    WHERE tracks = (SELECT MAX(tracks) FROM p)
+    ORDER BY PlaylistId
+  author: Goutham
+  reviewer: ""
+- id: G27
+  question: Which 5 genres earned the most revenue in 2013?
+  category: time_window
+  order_matters: true
+  gold_sql: |
+    SELECT g.Name AS genre, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+    FROM InvoiceLine il
+    JOIN Invoice i ON i.InvoiceId = il.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Genre g ON g.GenreId = t.GenreId
+    WHERE i.InvoiceDate >= '2013-01-01' AND i.InvoiceDate < '2014-01-01'
+    GROUP BY g.GenreId
+    ORDER BY revenue DESC, genre
+    LIMIT 5
+  author: Goutham
+  reviewer: ""
+- id: G28
+  question: How many invoices were issued in each month of 2009?
+  category: time_window
+  order_matters: true
+  gold_sql: |
+    SELECT strftime('%m', InvoiceDate) AS month, COUNT(*) AS invoices
+    FROM Invoice
+    WHERE InvoiceDate >= '2009-01-01' AND InvoiceDate < '2010-01-01'
+    GROUP BY month
+    ORDER BY month
+  author: Goutham
+  reviewer: ""
+- id: G29
+  question: Which customers have spent more than $45 in total?
+  category: aggregation
+  order_matters: true
+  gold_sql: |
+    SELECT c.FirstName || ' ' || c.LastName AS customer, ROUND(SUM(i.Total), 2) AS total_spent
+    FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.CustomerId
+    HAVING SUM(i.Total) > 45
+    ORDER BY total_spent DESC, customer
+  author: Goutham
+  reviewer: ""
+- id: G30
+  question: Which album generated the most revenue?
+  category: aggregation
+  order_matters: false
+  gold_sql: |
+    SELECT al.Title AS album, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+    FROM InvoiceLine il
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Album al ON al.AlbumId = t.AlbumId
+    GROUP BY al.AlbumId
+    ORDER BY revenue DESC
+    LIMIT 1
+  author: Goutham
+  reviewer: ""
