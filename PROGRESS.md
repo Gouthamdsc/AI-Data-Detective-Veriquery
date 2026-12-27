@@ -5,20 +5,29 @@ Format: what was done · who · experiments/results · design changes · obstacl
 
 ---
 
-## Week 0 — 10 Dec 2026
+## Week 0 — 10 Dec 2026 to 27 Dec 2026 (Days 1–3)
 
 **Completed**
-- Repository created; folder layout, CI, `.env.example`, Makefile — *Manideep*
-- `docs/proposal.md` committed (converted from the condensed proposal PDF) — *all*
-- Read-only SQLite executor with row cap, timeout, NULL preservation + 12 tests — *Gowtham*
-- Schema inspector (tables, columns, FKs, row counts) — *Manideep*
-- Licence review: Chinook is MIT-licensed, fictional data — *Avila*
+- Repository scaffold: folder layout, CI workflow, `.env.example`, Makefile, requirements — *Manideep*
+- Schema inspector (tables, columns, foreign keys, row counts) and Chinook download script — *Manideep*
+- Config module: all limits from `.env`, API key masked in logs, invalid values rejected — *Manideep*
+- Read-only SQLite executor (`mode=ro` + `query_only`, row cap, timeout, NULL preservation) with 12 tests — *Goutham*
+- Security threat model `docs/security.md` (15 threats, 6 layers, test for each) — *Goutham*
+- Prioritised backlog with acceptance criteria `docs/backlog.md` — *Goutham*
+- Licence review (Chinook: MIT, fictional customers) and architecture diagram — *Avila*
+- Streamlit schema browser (`src/veriquery/ui/app.py`) — *Avila*
+- Proposal committed in `docs/` — *Goutham*
 
-**Chinook file hash:** `sha256=` (paste output of `make data`)
+**Chinook file:** release v1.4.5, `sha256` prefix `bdf635be69850bd3`, invoices 2009-01-01 to 2013-12-22.
+
+**Design changes**
+- Team agreed to push directly to `main` (instead of branch + pull request) to keep the history simple; every member runs `make test` before pushing and pulls with `--rebase` first.
+- `.env.example` comments moved to their own lines: python-dotenv read `KEY=   # comment` as the value of KEY.
 
 **Obstacles / fixes**
-- 
+- PR #1 (scaffold) was merged and then reverted by mistake through GitHub's Revert button; restored by reverting the revert.
+- A README paste in the terminal got stuck in a `heredoc>` prompt; fixed by appending from the starter file with `sed` instead.
 
 **Links**
-- Commits: 
+- Commits: see `git log --since=2026-12-10`
 - Issues: 
