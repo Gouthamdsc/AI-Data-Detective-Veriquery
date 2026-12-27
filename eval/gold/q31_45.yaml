@@ -1,0 +1,248 @@
+# Gold questions 31-45: multi-step analysis, comparisons and ratios.
+# Author: Avila. Reviewer: Goutham (fill in after running each query).
+# Revenue = SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity). Percentages rounded to 2 decimals.
+- id: G31
+  question: How did revenue in 2013 compare with 2012, and what was the percentage change?
+  category: multi_step
+  order_matters: false
+  formula: pct_change = (rev_2013 - rev_2012) / rev_2012 * 100
+  gold_sql: |
+    WITH y AS (
+      SELECT
+        SUM(CASE WHEN strftime('%Y', InvoiceDate) = '2012' THEN Total END) AS rev_2012,
+        SUM(CASE WHEN strftime('%Y', InvoiceDate) = '2013' THEN Total END) AS rev_2013
+      FROM Invoice
+    )
+    SELECT ROUND(rev_2012, 2) AS rev_2012, ROUND(rev_2013, 2) AS rev_2013,
+           ROUND((rev_2013 - rev_2012) * 100.0 / rev_2012, 2) AS pct_change
+    FROM y
+  author: Avila
+  reviewer: ""
+- id: G32
+  question: What share of total revenue comes from customers billed in the USA?
+  category: multi_step
+  order_matters: false
+  formula: usa_share = usa_revenue / total_revenue * 100
+  gold_sql: |
+    SELECT ROUND(SUM(CASE WHEN BillingCountry = 'USA' THEN Total ELSE 0 END), 2) AS usa_revenue,
+           ROUND(SUM(Total), 2) AS total_revenue,
+           ROUND(SUM(CASE WHEN BillingCountry = 'USA' THEN Total ELSE 0 END) * 100.0 / SUM(Total), 2) AS usa_share_pct
+    FROM Invoice
+  author: Avila
+  reviewer: ""
+- id: G33
+  question: What percentage of total revenue does each of the top 5 genres represent?
+  category: multi_step
+  order_matters: true
+  formula: share = genre_revenue / total_revenue * 100
+  gold_sql: |
+    WITH g AS (
+      SELECT gn.Name AS genre, SUM(il.UnitPrice * il.Quantity) AS revenue
+      FROM InvoiceLine il
+      JOIN Track t ON t.TrackId = il.TrackId
+      JOIN Genre gn ON gn.GenreId = t.GenreId
+      GROUP BY gn.GenreId
+    )
+    SELECT genre, ROUND(revenue, 2) AS revenue,
+           ROUND(revenue * 100.0 / (SELECT SUM(revenue) FROM g), 2) AS share_pct
+    FROM g
+    ORDER BY revenue DESC, genre
+    LIMIT 5
+  author: Avila
+  reviewer: ""
+- id: G34
+  question: On average, how many tracks are on one invoice?
+  category: multi_step
+  order_matters: false
+  formula: avg_tracks = total_invoice_lines / number_of_invoices
+  gold_sql: |
+    SELECT ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT InvoiceId), 2) AS avg_tracks_per_invoice
+    FROM InvoiceLine
+  author: Avila
+  reviewer: ""
+- id: G35
+  question: What percentage of customers have bought tracks from at least 8 different genres?
+  category: multi_step
+  order_matters: false
+  formula: pct = customers_with_8plus_genres / all_customers * 100
+  gold_sql: |
+    WITH cg AS (
+      SELECT i.CustomerId, COUNT(DISTINCT t.GenreId) AS genres
+      FROM Invoice i
+      JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+      JOIN Track t ON t.TrackId = il.TrackId
+      GROUP BY i.CustomerId
+    )
+    SELECT SUM(genres >= 8) AS customers_8plus_genres,
+           (SELECT COUNT(*) FROM Customer) AS all_customers,
+           ROUND(SUM(genres >= 8) * 100.0 / (SELECT COUNT(*) FROM Customer), 2) AS pct
+    FROM cg
+  author: Avila
+  reviewer: ""
+- id: G36
+  question: Which 5 countries have the highest revenue per customer?
+  category: multi_step
+  order_matters: true
+  formula: revenue_per_customer = country_revenue / customers_in_country
+  gold_sql: |
+    SELECT c.Country AS country,
+           COUNT(DISTINCT c.CustomerId) AS customers,
+           ROUND(SUM(i.Total), 2) AS revenue,
+           ROUND(SUM(i.Total) / COUNT(DISTINCT c.CustomerId), 2) AS revenue_per_customer
+    FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.Country
+    ORDER BY revenue_per_customer DESC, country
+    LIMIT 5
+  author: Avila
+  reviewer: ""
+- id: G37
+  question: What was the year-over-year revenue growth for each year?
+  category: multi_step
+  order_matters: true
+  formula: growth_pct = (revenue - previous_revenue) / previous_revenue * 100
+  notes: 2009 has no previous year, so growth must be NULL, not 0.
+  gold_sql: |
+    WITH y AS (
+      SELECT strftime('%Y', InvoiceDate) AS year, SUM(Total) AS revenue
+      FROM Invoice GROUP BY year
+    )
+    SELECT year, ROUND(revenue, 2) AS revenue,
+           ROUND((revenue - LAG(revenue) OVER (ORDER BY year)) * 100.0
+                 / LAG(revenue) OVER (ORDER BY year), 2) AS growth_pct
+    FROM y
+    ORDER BY year
+  author: Avila
+  reviewer: ""
+- id: G38
+  question: Which sales support agent brought in the most revenue in 2013, and what share of 2013 revenue was that?
+  category: multi_step
+  order_matters: false
+  formula: share = agent_revenue_2013 / total_revenue_2013 * 100
+  gold_sql: |
+    WITH a AS (
+      SELECT e.FirstName || ' ' || e.LastName AS agent, SUM(i.Total) AS revenue
+      FROM Employee e
+      JOIN Customer c ON c.SupportRepId = e.EmployeeId
+      JOIN Invoice i ON i.CustomerId = c.CustomerId
+      WHERE i.InvoiceDate >= '2013-01-01' AND i.InvoiceDate < '2014-01-01'
+      GROUP BY e.EmployeeId
+    )
+    SELECT agent, ROUND(revenue, 2) AS revenue,
+           ROUND(revenue * 100.0 / (SELECT SUM(revenue) FROM a), 2) AS share_pct
+    FROM a
+    ORDER BY revenue DESC
+    LIMIT 1
+  author: Avila
+  reviewer: ""
+- id: G39
+  question: In each country, who is the customer with the highest total spend?
+  category: multi_step
+  order_matters: true
+  notes: Ties within a country are broken by the lower CustomerId.
+  gold_sql: |
+    WITH s AS (
+      SELECT c.Country, c.CustomerId, c.FirstName || ' ' || c.LastName AS customer,
+             SUM(i.Total) AS spent,
+             ROW_NUMBER() OVER (PARTITION BY c.Country ORDER BY SUM(i.Total) DESC, c.CustomerId) AS rn
+      FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+      GROUP BY c.CustomerId
+    )
+    SELECT Country AS country, customer, ROUND(spent, 2) AS total_spent
+    FROM s WHERE rn = 1
+    ORDER BY country
+  author: Avila
+  reviewer: ""
+- id: G40
+  question: On average, how many days pass between a customer's consecutive purchases?
+  category: multi_step
+  order_matters: false
+  formula: avg over all customers of (InvoiceDate - previous InvoiceDate of same customer)
+  gold_sql: |
+    WITH d AS (
+      SELECT julianday(InvoiceDate)
+             - julianday(LAG(InvoiceDate) OVER (PARTITION BY CustomerId ORDER BY InvoiceDate)) AS gap
+      FROM Invoice
+    )
+    SELECT ROUND(AVG(gap), 1) AS avg_days_between_purchases FROM d WHERE gap IS NOT NULL
+  author: Avila
+  reviewer: ""
+- id: G41
+  question: What percentage of the catalogue has never been sold?
+  category: multi_step
+  order_matters: false
+  formula: pct = unsold_tracks / all_tracks * 100
+  gold_sql: |
+    SELECT COUNT(*) AS unsold_tracks,
+           (SELECT COUNT(*) FROM Track) AS all_tracks,
+           ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Track), 2) AS pct_unsold
+    FROM Track t
+    WHERE NOT EXISTS (SELECT 1 FROM InvoiceLine il WHERE il.TrackId = t.TrackId)
+  author: Avila
+  reviewer: ""
+- id: G42
+  question: What share of each year's revenue came from Rock?
+  category: multi_step
+  order_matters: true
+  formula: rock_share = rock_revenue_year / revenue_year * 100
+  gold_sql: |
+    SELECT strftime('%Y', i.InvoiceDate) AS year,
+           ROUND(SUM(CASE WHEN g.Name = 'Rock' THEN il.UnitPrice * il.Quantity ELSE 0 END), 2) AS rock_revenue,
+           ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue,
+           ROUND(SUM(CASE WHEN g.Name = 'Rock' THEN il.UnitPrice * il.Quantity ELSE 0 END) * 100.0
+                 / SUM(il.UnitPrice * il.Quantity), 2) AS rock_share_pct
+    FROM InvoiceLine il
+    JOIN Invoice i ON i.InvoiceId = il.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Genre g ON g.GenreId = t.GenreId
+    GROUP BY year
+    ORDER BY year
+  author: Avila
+  reviewer: ""
+- id: G43
+  question: What were the top 3 countries by revenue in 2013, and how much did they bring in during 2012?
+  category: multi_step
+  order_matters: true
+  gold_sql: |
+    WITH r AS (
+      SELECT BillingCountry AS country,
+             SUM(CASE WHEN strftime('%Y', InvoiceDate) = '2013' THEN Total ELSE 0 END) AS rev_2013,
+             SUM(CASE WHEN strftime('%Y', InvoiceDate) = '2012' THEN Total ELSE 0 END) AS rev_2012
+      FROM Invoice GROUP BY BillingCountry
+    )
+    SELECT country, ROUND(rev_2013, 2) AS rev_2013, ROUND(rev_2012, 2) AS rev_2012
+    FROM r
+    ORDER BY rev_2013 DESC, country
+    LIMIT 3
+  author: Avila
+  reviewer: ""
+- id: G44
+  question: For each media type, how much revenue was made and what was the average price per track sold?
+  category: multi_step
+  order_matters: true
+  gold_sql: |
+    SELECT m.Name AS media_type,
+           ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue,
+           ROUND(SUM(il.UnitPrice * il.Quantity) / SUM(il.Quantity), 2) AS avg_price_sold
+    FROM InvoiceLine il
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN MediaType m ON m.MediaTypeId = t.MediaTypeId
+    GROUP BY m.MediaTypeId
+    ORDER BY revenue DESC, media_type
+  author: Avila
+  reviewer: ""
+- id: G45
+  question: Which artist's tracks were bought by the most different customers?
+  category: multi_step
+  order_matters: false
+  gold_sql: |
+    SELECT ar.Name AS artist, COUNT(DISTINCT i.CustomerId) AS customers
+    FROM InvoiceLine il
+    JOIN Invoice i ON i.InvoiceId = il.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Album al ON al.AlbumId = t.AlbumId
+    JOIN Artist ar ON ar.ArtistId = al.ArtistId
+    GROUP BY ar.ArtistId
+    ORDER BY customers DESC
+    LIMIT 1
+  author: Avila
+  reviewer: ""
