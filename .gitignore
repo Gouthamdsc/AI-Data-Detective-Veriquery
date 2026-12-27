@@ -7,3 +7,5 @@ data/*.sqlite
 data/*.db
 !data/.gitkeep
 eval/runs/
+.env.*
+!.env.example
