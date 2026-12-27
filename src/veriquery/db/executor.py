@@ -1,6 +1,6 @@
 """Read-only SQLite executor (Layer 1 of defense in depth).
 
-Owner: Gowtham. Every query in VeriQuery runs through `ReadOnlyExecutor`.
+Owner: Goutham. Every query in VeriQuery runs through `ReadOnlyExecutor`.
 Guarantees:
   * the database file is opened with SQLite's `mode=ro` URI flag, so writes fail
     at the engine level even if the SQL validator is bypassed;
