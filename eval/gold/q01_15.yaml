@@ -1,0 +1,150 @@
+# Gold questions 1-15: single-table and simple joins.
+# Author: Goutham. Reviewer: Avila (fill in after running each query).
+# Chinook data covers 2009-01-01 to 2013-12-22. Revenue = SUM(InvoiceLine.UnitPrice * Quantity)
+# (equals SUM(Invoice.Total) = 2328.60 on this database).
+- id: G01
+  question: How many customers do we have?
+  category: single_table
+  order_matters: false
+  gold_sql: SELECT COUNT(*) AS customers FROM Customer
+  author: Goutham
+  reviewer: ""
+- id: G02
+  question: How many tracks are in the catalogue?
+  category: single_table
+  order_matters: false
+  gold_sql: SELECT COUNT(*) AS tracks FROM Track
+  author: Goutham
+  reviewer: ""
+- id: G03
+  question: How many customers are there in each country, largest first?
+  category: single_table
+  order_matters: true
+  gold_sql: |
+    SELECT Country, COUNT(*) AS customers
+    FROM Customer
+    GROUP BY Country
+    ORDER BY customers DESC, Country
+  author: Goutham
+  reviewer: ""
+- id: G04
+  question: What is our total revenue across all invoices?
+  category: single_table
+  order_matters: false
+  gold_sql: SELECT ROUND(SUM(Total), 2) AS total_revenue FROM Invoice
+  author: Goutham
+  reviewer: ""
+- id: G05
+  question: How many invoices were issued in 2011?
+  category: single_table
+  order_matters: false
+  gold_sql: |
+    SELECT COUNT(*) AS invoices
+    FROM Invoice
+    WHERE InvoiceDate >= '2011-01-01' AND InvoiceDate < '2012-01-01'
+  author: Goutham
+  reviewer: ""
+- id: G06
+  question: What is the average invoice value?
+  category: single_table
+  order_matters: false
+  gold_sql: SELECT ROUND(AVG(Total), 2) AS avg_invoice FROM Invoice
+  author: Goutham
+  reviewer: ""
+- id: G07
+  question: Which is the longest track, and how many minutes does it last?
+  category: single_table
+  order_matters: false
+  gold_sql: |
+    SELECT Name, ROUND(Milliseconds / 60000.0, 2) AS minutes
+    FROM Track
+    ORDER BY Milliseconds DESC
+    LIMIT 1
+  author: Goutham
+  reviewer: ""
+- id: G08
+  question: How many tracks have no composer recorded?
+  category: single_table
+  order_matters: false
+  notes: Tests NULL handling - missing composer must be counted, not treated as an empty string or zero.
+  gold_sql: SELECT COUNT(*) AS tracks_without_composer FROM Track WHERE Composer IS NULL
+  author: Goutham
+  reviewer: ""
+- id: G09
+  question: How many tracks are there for each media type?
+  category: join
+  order_matters: true
+  gold_sql: |
+    SELECT m.Name AS media_type, COUNT(*) AS tracks
+    FROM Track t JOIN MediaType m ON m.MediaTypeId = t.MediaTypeId
+    GROUP BY m.Name
+    ORDER BY tracks DESC, media_type
+  author: Goutham
+  reviewer: ""
+- id: G10
+  question: Which 10 genres have the most tracks?
+  category: join
+  order_matters: true
+  gold_sql: |
+    SELECT g.Name AS genre, COUNT(*) AS tracks
+    FROM Track t JOIN Genre g ON g.GenreId = t.GenreId
+    GROUP BY g.Name
+    ORDER BY tracks DESC, genre
+    LIMIT 10
+  author: Goutham
+  reviewer: ""
+- id: G11
+  question: Which artist has the most albums?
+  category: join
+  order_matters: false
+  gold_sql: |
+    SELECT ar.Name AS artist, COUNT(*) AS albums
+    FROM Album al JOIN Artist ar ON ar.ArtistId = al.ArtistId
+    GROUP BY ar.ArtistId, ar.Name
+    ORDER BY albums DESC
+    LIMIT 1
+  author: Goutham
+  reviewer: ""
+- id: G12
+  question: Which customers are based in Germany?
+  category: single_table
+  order_matters: false
+  gold_sql: |
+    SELECT FirstName, LastName, City
+    FROM Customer
+    WHERE Country = 'Germany'
+    ORDER BY LastName
+  author: Goutham
+  reviewer: ""
+- id: G13
+  question: How many customers does each sales support agent look after?
+  category: join
+  order_matters: true
+  gold_sql: |
+    SELECT e.FirstName || ' ' || e.LastName AS agent, COUNT(c.CustomerId) AS customers
+    FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId
+    GROUP BY e.EmployeeId
+    ORDER BY customers DESC, agent
+  author: Goutham
+  reviewer: ""
+- id: G14
+  question: How many invoices does Luís Gonçalves have, and how much has he spent in total?
+  category: join
+  order_matters: false
+  gold_sql: |
+    SELECT COUNT(i.InvoiceId) AS invoices, ROUND(SUM(i.Total), 2) AS total_spent
+    FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+    WHERE c.FirstName = 'Luís' AND c.LastName = 'Gonçalves'
+  author: Goutham
+  reviewer: ""
+- id: G15
+  question: What is the average catalogue price of a track for each media type?
+  category: join
+  order_matters: true
+  gold_sql: |
+    SELECT m.Name AS media_type, ROUND(AVG(t.UnitPrice), 2) AS avg_price
+    FROM Track t JOIN MediaType m ON m.MediaTypeId = t.MediaTypeId
+    GROUP BY m.Name
+    ORDER BY avg_price DESC, media_type
+  author: Goutham
+  reviewer: ""
