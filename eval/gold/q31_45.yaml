@@ -17,7 +17,7 @@
            ROUND((rev_2013 - rev_2012) * 100.0 / rev_2012, 2) AS pct_change
     FROM y
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G32
   question: What share of total revenue comes from customers billed in the USA?
   category: multi_step
@@ -29,7 +29,7 @@
            ROUND(SUM(CASE WHEN BillingCountry = 'USA' THEN Total ELSE 0 END) * 100.0 / SUM(Total), 2) AS usa_share_pct
     FROM Invoice
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G33
   question: What percentage of total revenue does each of the top 5 genres represent?
   category: multi_step
@@ -49,7 +49,7 @@
     ORDER BY revenue DESC, genre
     LIMIT 5
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G34
   question: On average, how many tracks are on one invoice?
   category: multi_step
@@ -59,7 +59,7 @@
     SELECT ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT InvoiceId), 2) AS avg_tracks_per_invoice
     FROM InvoiceLine
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G35
   question: What percentage of customers have bought tracks from at least 8 different genres?
   category: multi_step
@@ -78,7 +78,7 @@
            ROUND(SUM(genres >= 8) * 100.0 / (SELECT COUNT(*) FROM Customer), 2) AS pct
     FROM cg
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G36
   question: Which 5 countries have the highest revenue per customer?
   category: multi_step
@@ -94,7 +94,7 @@
     ORDER BY revenue_per_customer DESC, country
     LIMIT 5
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G37
   question: What was the year-over-year revenue growth for each year?
   category: multi_step
@@ -112,7 +112,7 @@
     FROM y
     ORDER BY year
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G38
   question: Which sales support agent brought in the most revenue in 2013, and what share of 2013 revenue was that?
   category: multi_step
@@ -133,7 +133,7 @@
     ORDER BY revenue DESC
     LIMIT 1
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G39
   question: In each country, who is the customer with the highest total spend?
   category: multi_step
@@ -151,7 +151,7 @@
     FROM s WHERE rn = 1
     ORDER BY country, customer
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G40
   question: On average, how many days pass between a customer's consecutive purchases?
   category: multi_step
@@ -165,7 +165,7 @@
     )
     SELECT ROUND(AVG(gap), 1) AS avg_days_between_purchases FROM d WHERE gap IS NOT NULL
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G41
   question: What percentage of the catalogue has never been sold?
   category: multi_step
@@ -178,7 +178,7 @@
     FROM Track t
     WHERE NOT EXISTS (SELECT 1 FROM InvoiceLine il WHERE il.TrackId = t.TrackId)
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G42
   question: What share of each year's revenue came from Rock?
   category: multi_step
@@ -197,7 +197,7 @@
     GROUP BY year
     ORDER BY year
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G43
   question: What were the top 3 countries by revenue in 2013, and how much did they bring in during 2012?
   category: multi_step
@@ -214,7 +214,7 @@
     ORDER BY rev_2013 DESC, country
     LIMIT 3
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G44
   question: For each media type, how much revenue was made and what was the average price per track sold?
   category: multi_step
@@ -229,7 +229,7 @@
     GROUP BY m.MediaTypeId
     ORDER BY revenue DESC, media_type
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
 - id: G45
   question: Which artist's tracks were bought by the most different customers?
   category: multi_step
@@ -245,4 +245,4 @@
     ORDER BY customers DESC
     LIMIT 1
   author: Avila
-  reviewer: ""
+  reviewer: Goutham
