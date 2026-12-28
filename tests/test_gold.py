@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from veriquery.db.executor import ReadOnlyExecutor
+from veriquery.evaluation.compare import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLD = sorted((ROOT / "eval" / "gold").glob("q*.yaml"))
@@ -44,3 +45,17 @@ def test_gold_well_formed():
 def test_gold_sql_runs_on_chinook(q):
     r = ReadOnlyExecutor(CHINOOK).execute(q["gold_sql"])
     assert not r.is_empty, f"{q['id']} returned no rows"
+
+
+EXPECTED = ROOT / "eval" / "gold" / "expected.json"
+
+
+@pytest.mark.skipif(not (CHINOOK.exists() and EXPECTED.exists()),
+                    reason="needs Chinook and eval/gold/expected.json")
+@pytest.mark.parametrize("q", all_questions(), ids=lambda q: q["id"])
+def test_gold_result_matches_expected(q):
+    import json
+    exp = json.loads(EXPECTED.read_text())[q["id"]]
+    r = ReadOnlyExecutor(CHINOOK).execute(q["gold_sql"])
+    assert fingerprint(r.columns, r.rows, bool(q.get("order_matters"))) == exp["fingerprint"], (
+        f"{q['id']}: gold SQL or database changed - rerun scripts/make_expected.py only if intended")

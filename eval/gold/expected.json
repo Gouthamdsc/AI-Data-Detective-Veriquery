@@ -1,0 +1,857 @@
+{
+ "G01": {
+  "columns": [
+   "customers"
+  ],
+  "row_count": 1,
+  "fingerprint": "4363124810d80f25",
+  "preview": [
+   [
+    59
+   ]
+  ]
+ },
+ "G02": {
+  "columns": [
+   "tracks"
+  ],
+  "row_count": 1,
+  "fingerprint": "c1e947f2d184c25d",
+  "preview": [
+   [
+    3503
+   ]
+  ]
+ },
+ "G03": {
+  "columns": [
+   "Country",
+   "customers"
+  ],
+  "row_count": 24,
+  "fingerprint": "6a6d87db41ddf3f1",
+  "preview": [
+   [
+    "USA",
+    13
+   ],
+   [
+    "Canada",
+    8
+   ],
+   [
+    "Brazil",
+    5
+   ]
+  ]
+ },
+ "G04": {
+  "columns": [
+   "total_revenue"
+  ],
+  "row_count": 1,
+  "fingerprint": "6bb42d35325f3df6",
+  "preview": [
+   [
+    2328.6
+   ]
+  ]
+ },
+ "G05": {
+  "columns": [
+   "invoices"
+  ],
+  "row_count": 1,
+  "fingerprint": "9a8603019a0feaaf",
+  "preview": [
+   [
+    83
+   ]
+  ]
+ },
+ "G06": {
+  "columns": [
+   "avg_invoice"
+  ],
+  "row_count": 1,
+  "fingerprint": "f50533c34b843283",
+  "preview": [
+   [
+    5.65
+   ]
+  ]
+ },
+ "G07": {
+  "columns": [
+   "Name",
+   "minutes"
+  ],
+  "row_count": 1,
+  "fingerprint": "a4b8c1495b2046fe",
+  "preview": [
+   [
+    "Occupation / Precipice",
+    88.12
+   ]
+  ]
+ },
+ "G08": {
+  "columns": [
+   "tracks_without_composer"
+  ],
+  "row_count": 1,
+  "fingerprint": "b86f589ce8427be2",
+  "preview": [
+   [
+    978
+   ]
+  ]
+ },
+ "G09": {
+  "columns": [
+   "media_type",
+   "tracks"
+  ],
+  "row_count": 5,
+  "fingerprint": "09b17e823c0423dd",
+  "preview": [
+   [
+    "MPEG audio file",
+    3034
+   ],
+   [
+    "Protected AAC audio file",
+    237
+   ],
+   [
+    "Protected MPEG-4 video file",
+    214
+   ]
+  ]
+ },
+ "G10": {
+  "columns": [
+   "genre",
+   "tracks"
+  ],
+  "row_count": 10,
+  "fingerprint": "66dcbe0698342a1d",
+  "preview": [
+   [
+    "Rock",
+    1297
+   ],
+   [
+    "Latin",
+    579
+   ],
+   [
+    "Metal",
+    374
+   ]
+  ]
+ },
+ "G11": {
+  "columns": [
+   "artist",
+   "albums"
+  ],
+  "row_count": 1,
+  "fingerprint": "1f70d3d4f8513c81",
+  "preview": [
+   [
+    "Iron Maiden",
+    21
+   ]
+  ]
+ },
+ "G12": {
+  "columns": [
+   "FirstName",
+   "LastName",
+   "City"
+  ],
+  "row_count": 4,
+  "fingerprint": "0ee1bd10960f3c49",
+  "preview": [
+   [
+    "Leonie",
+    "Köhler",
+    "Stuttgart"
+   ],
+   [
+    "Hannah",
+    "Schneider",
+    "Berlin"
+   ],
+   [
+    "Niklas",
+    "Schröder",
+    "Berlin"
+   ]
+  ]
+ },
+ "G13": {
+  "columns": [
+   "agent",
+   "customers"
+  ],
+  "row_count": 3,
+  "fingerprint": "87ff9cbd3327e13f",
+  "preview": [
+   [
+    "Jane Peacock",
+    21
+   ],
+   [
+    "Margaret Park",
+    20
+   ],
+   [
+    "Steve Johnson",
+    18
+   ]
+  ]
+ },
+ "G14": {
+  "columns": [
+   "invoices",
+   "total_spent"
+  ],
+  "row_count": 1,
+  "fingerprint": "b4d5ac958d18485a",
+  "preview": [
+   [
+    7,
+    39.62
+   ]
+  ]
+ },
+ "G15": {
+  "columns": [
+   "media_type",
+   "avg_price"
+  ],
+  "row_count": 5,
+  "fingerprint": "a8f24be17ed2445d",
+  "preview": [
+   [
+    "Protected MPEG-4 video file",
+    1.99
+   ],
+   [
+    "AAC audio file",
+    0.99
+   ],
+   [
+    "MPEG audio file",
+    0.99
+   ]
+  ]
+ },
+ "G16": {
+  "columns": [
+   "year",
+   "revenue"
+  ],
+  "row_count": 5,
+  "fingerprint": "a80d852c367f51bd",
+  "preview": [
+   [
+    "2009",
+    449.46
+   ],
+   [
+    "2010",
+    481.45
+   ],
+   [
+    "2011",
+    469.58
+   ]
+  ]
+ },
+ "G17": {
+  "columns": [
+   "month",
+   "revenue"
+  ],
+  "row_count": 12,
+  "fingerprint": "c9fa8aaf87813180",
+  "preview": [
+   [
+    "01",
+    37.62
+   ],
+   [
+    "02",
+    27.72
+   ],
+   [
+    "03",
+    37.62
+   ]
+  ]
+ },
+ "G18": {
+  "columns": [
+   "genre",
+   "revenue"
+  ],
+  "row_count": 5,
+  "fingerprint": "9e4338d6a46902e9",
+  "preview": [
+   [
+    "Rock",
+    826.65
+   ],
+   [
+    "Latin",
+    382.14
+   ],
+   [
+    "Metal",
+    261.36
+   ]
+  ]
+ },
+ "G19": {
+  "columns": [
+   "artist",
+   "revenue"
+  ],
+  "row_count": 5,
+  "fingerprint": "537106bf1ad6f383",
+  "preview": [
+   [
+    "Iron Maiden",
+    138.6
+   ],
+   [
+    "U2",
+    105.93
+   ],
+   [
+    "Metallica",
+    90.09
+   ]
+  ]
+ },
+ "G20": {
+  "columns": [
+   "country",
+   "revenue"
+  ],
+  "row_count": 10,
+  "fingerprint": "1f2623b525667804",
+  "preview": [
+   [
+    "USA",
+    523.06
+   ],
+   [
+    "Canada",
+    303.96
+   ],
+   [
+    "France",
+    195.1
+   ]
+  ]
+ },
+ "G21": {
+  "columns": [
+   "quarter",
+   "revenue"
+  ],
+  "row_count": 1,
+  "fingerprint": "f6dc67e220ec1c4d",
+  "preview": [
+   [
+    3,
+    133.95
+   ]
+  ]
+ },
+ "G22": {
+  "columns": [
+   "customers"
+  ],
+  "row_count": 1,
+  "fingerprint": "662036783f382e00",
+  "preview": [
+   [
+    46
+   ]
+  ]
+ },
+ "G23": {
+  "columns": [
+   "tracks_sold"
+  ],
+  "row_count": 1,
+  "fingerprint": "1a9c4449c18e4a94",
+  "preview": [
+   [
+    1984
+   ]
+  ]
+ },
+ "G24": {
+  "columns": [
+   "agent",
+   "revenue"
+  ],
+  "row_count": 3,
+  "fingerprint": "494f4ea32ecc2181",
+  "preview": [
+   [
+    "Jane Peacock",
+    833.04
+   ],
+   [
+    "Margaret Park",
+    775.4
+   ],
+   [
+    "Steve Johnson",
+    720.16
+   ]
+  ]
+ },
+ "G25": {
+  "columns": [
+   "country",
+   "invoices",
+   "avg_invoice"
+  ],
+  "row_count": 9,
+  "fingerprint": "d00a097aaee17874",
+  "preview": [
+   [
+    "Czech Republic",
+    14,
+    6.45
+   ],
+   [
+    "India",
+    13,
+    5.79
+   ],
+   [
+    "USA",
+    91,
+    5.75
+   ]
+  ]
+ },
+ "G26": {
+  "columns": [
+   "PlaylistId",
+   "playlist",
+   "tracks"
+  ],
+  "row_count": 2,
+  "fingerprint": "d2ae5b711eafd7d1",
+  "preview": [
+   [
+    1,
+    "Music",
+    3290
+   ],
+   [
+    8,
+    "Music",
+    3290
+   ]
+  ]
+ },
+ "G27": {
+  "columns": [
+   "genre",
+   "revenue"
+  ],
+  "row_count": 5,
+  "fingerprint": "667caf51eaa27f5d",
+  "preview": [
+   [
+    "Rock",
+    174.24
+   ],
+   [
+    "Latin",
+    79.2
+   ],
+   [
+    "Alternative & Punk",
+    55.44
+   ]
+  ]
+ },
+ "G28": {
+  "columns": [
+   "month",
+   "invoices"
+  ],
+  "row_count": 12,
+  "fingerprint": "666ee9e134edd0cf",
+  "preview": [
+   [
+    "01",
+    6
+   ],
+   [
+    "02",
+    7
+   ],
+   [
+    "03",
+    7
+   ]
+  ]
+ },
+ "G29": {
+  "columns": [
+   "customer",
+   "total_spent"
+  ],
+  "row_count": 5,
+  "fingerprint": "aac900647b124779",
+  "preview": [
+   [
+    "Helena Holý",
+    49.62
+   ],
+   [
+    "Richard Cunningham",
+    47.62
+   ],
+   [
+    "Luis Rojas",
+    46.62
+   ]
+  ]
+ },
+ "G30": {
+  "columns": [
+   "album",
+   "revenue"
+  ],
+  "row_count": 1,
+  "fingerprint": "6a2f302d26813670",
+  "preview": [
+   [
+    "Battlestar Galactica (Classic), Season 1",
+    35.82
+   ]
+  ]
+ },
+ "G31": {
+  "columns": [
+   "rev_2012",
+   "rev_2013",
+   "pct_change"
+  ],
+  "row_count": 1,
+  "fingerprint": "6df42ce10a4ba5eb",
+  "preview": [
+   [
+    477.53,
+    450.58,
+    -5.64
+   ]
+  ]
+ },
+ "G32": {
+  "columns": [
+   "usa_revenue",
+   "total_revenue",
+   "usa_share_pct"
+  ],
+  "row_count": 1,
+  "fingerprint": "d8214669f0f2e0d3",
+  "preview": [
+   [
+    523.06,
+    2328.6,
+    22.46
+   ]
+  ]
+ },
+ "G33": {
+  "columns": [
+   "genre",
+   "revenue",
+   "share_pct"
+  ],
+  "row_count": 5,
+  "fingerprint": "3485e073314bd008",
+  "preview": [
+   [
+    "Rock",
+    826.65,
+    35.5
+   ],
+   [
+    "Latin",
+    382.14,
+    16.41
+   ],
+   [
+    "Metal",
+    261.36,
+    11.22
+   ]
+  ]
+ },
+ "G34": {
+  "columns": [
+   "avg_tracks_per_invoice"
+  ],
+  "row_count": 1,
+  "fingerprint": "b7bd49ad84dd1119",
+  "preview": [
+   [
+    5.44
+   ]
+  ]
+ },
+ "G35": {
+  "columns": [
+   "customers_8plus_genres",
+   "all_customers",
+   "pct"
+  ],
+  "row_count": 1,
+  "fingerprint": "b5f95d9778b9eb50",
+  "preview": [
+   [
+    25,
+    59,
+    42.37
+   ]
+  ]
+ },
+ "G36": {
+  "columns": [
+   "country",
+   "customers",
+   "revenue",
+   "revenue_per_customer"
+  ],
+  "row_count": 5,
+  "fingerprint": "6f9161ed7a70dd7a",
+  "preview": [
+   [
+    "Chile",
+    1,
+    46.62,
+    46.62
+   ],
+   [
+    "Hungary",
+    1,
+    45.62,
+    45.62
+   ],
+   [
+    "Ireland",
+    1,
+    45.62,
+    45.62
+   ]
+  ]
+ },
+ "G37": {
+  "columns": [
+   "year",
+   "revenue",
+   "growth_pct"
+  ],
+  "row_count": 5,
+  "fingerprint": "f1a63278fd1e96c9",
+  "preview": [
+   [
+    "2009",
+    449.46,
+    null
+   ],
+   [
+    "2010",
+    481.45,
+    7.12
+   ],
+   [
+    "2011",
+    469.58,
+    -2.47
+   ]
+  ]
+ },
+ "G38": {
+  "columns": [
+   "agent",
+   "revenue",
+   "share_pct"
+  ],
+  "row_count": 1,
+  "fingerprint": "e0fdd9e3b6e0dc49",
+  "preview": [
+   [
+    "Margaret Park",
+    168.3,
+    37.35
+   ]
+  ]
+ },
+ "G39": {
+  "columns": [
+   "country",
+   "customer",
+   "total_spent"
+  ],
+  "row_count": 26,
+  "fingerprint": "c1ba93279097d98b",
+  "preview": [
+   [
+    "Argentina",
+    "Diego Gutiérrez",
+    37.62
+   ],
+   [
+    "Australia",
+    "Mark Taylor",
+    37.62
+   ],
+   [
+    "Austria",
+    "Astrid Gruber",
+    42.62
+   ]
+  ]
+ },
+ "G40": {
+  "columns": [
+   "avg_days_between_purchases"
+  ],
+  "row_count": 1,
+  "fingerprint": "721005502f593a22",
+  "preview": [
+   [
+    234.6
+   ]
+  ]
+ },
+ "G41": {
+  "columns": [
+   "unsold_tracks",
+   "all_tracks",
+   "pct_unsold"
+  ],
+  "row_count": 1,
+  "fingerprint": "3696a77745d11f89",
+  "preview": [
+   [
+    1519,
+    3503,
+    43.36
+   ]
+  ]
+ },
+ "G42": {
+  "columns": [
+   "year",
+   "rock_revenue",
+   "revenue",
+   "rock_share_pct"
+  ],
+  "row_count": 5,
+  "fingerprint": "75ef030c4f26285c",
+  "preview": [
+   [
+    "2009",
+    178.2,
+    449.46,
+    39.65
+   ],
+   [
+    "2010",
+    155.43,
+    481.45,
+    32.28
+   ],
+   [
+    "2011",
+    156.42,
+    469.58,
+    33.31
+   ]
+  ]
+ },
+ "G43": {
+  "columns": [
+   "country",
+   "rev_2013",
+   "rev_2012"
+  ],
+  "row_count": 3,
+  "fingerprint": "3c3ed8951def79f2",
+  "preview": [
+   [
+    "USA",
+    85.14,
+    127.98
+   ],
+   [
+    "Canada",
+    72.27,
+    42.57
+   ],
+   [
+    "France",
+    40.59,
+    36.66
+   ]
+  ]
+ },
+ "G44": {
+  "columns": [
+   "media_type",
+   "revenue",
+   "avg_price_sold"
+  ],
+  "row_count": 5,
+  "fingerprint": "67331915f671be74",
+  "preview": [
+   [
+    "MPEG audio file",
+    1956.24,
+    0.99
+   ],
+   [
+    "Protected MPEG-4 video file",
+    220.89,
+    1.99
+   ],
+   [
+    "Protected AAC audio file",
+    144.54,
+    0.99
+   ]
+  ]
+ },
+ "G45": {
+  "columns": [
+   "artist",
+   "customers"
+  ],
+  "row_count": 1,
+  "fingerprint": "b677d9adf5a0a12c",
+  "preview": [
+   [
+    "U2",
+    29
+   ]
+  ]
+ }
+}
