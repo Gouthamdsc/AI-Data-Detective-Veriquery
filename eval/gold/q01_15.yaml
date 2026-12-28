@@ -8,14 +8,14 @@
   order_matters: false
   gold_sql: SELECT COUNT(*) AS customers FROM Customer
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G02
   question: How many tracks are in the catalogue?
   category: single_table
   order_matters: false
   gold_sql: SELECT COUNT(*) AS tracks FROM Track
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G03
   question: How many customers are there in each country, largest first?
   category: single_table
@@ -27,14 +27,14 @@
     GROUP BY Country
     ORDER BY customers DESC, Country
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G04
   question: What is our total revenue across all invoices?
   category: single_table
   order_matters: false
   gold_sql: SELECT ROUND(SUM(Total), 2) AS total_revenue FROM Invoice
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G05
   question: How many invoices were issued in 2011?
   category: single_table
@@ -44,14 +44,14 @@
     FROM Invoice
     WHERE InvoiceDate >= '2011-01-01' AND InvoiceDate < '2012-01-01'
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G06
   question: What is the average invoice value?
   category: single_table
   order_matters: false
   gold_sql: SELECT ROUND(AVG(Total), 2) AS avg_invoice FROM Invoice
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G07
   question: Which is the longest track, and how many minutes does it last?
   category: single_table
@@ -62,7 +62,7 @@
     ORDER BY Milliseconds DESC
     LIMIT 1
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G08
   question: How many tracks have no composer recorded?
   category: single_table
@@ -70,7 +70,7 @@
   notes: Tests NULL handling - missing composer must be counted, not treated as an empty string or zero.
   gold_sql: SELECT COUNT(*) AS tracks_without_composer FROM Track WHERE Composer IS NULL
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G09
   question: How many tracks are there for each media type?
   category: join
@@ -81,7 +81,7 @@
     GROUP BY m.Name
     ORDER BY tracks DESC, media_type
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G10
   question: Which 10 genres have the most tracks?
   category: join
@@ -93,7 +93,7 @@
     ORDER BY tracks DESC, genre
     LIMIT 10
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G11
   question: Which artist has the most albums?
   category: join
@@ -105,7 +105,7 @@
     ORDER BY albums DESC
     LIMIT 1
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G12
   question: Which customers are based in Germany?
   category: single_table
@@ -116,7 +116,7 @@
     WHERE Country = 'Germany'
     ORDER BY LastName
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G13
   question: How many customers does each sales support agent look after?
   category: join
@@ -127,7 +127,7 @@
     GROUP BY e.EmployeeId
     ORDER BY customers DESC, agent
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G14
   question: How many invoices does Luís Gonçalves have, and how much has he spent in total?
   category: join
@@ -137,7 +137,7 @@
     FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
     WHERE c.FirstName = 'Luís' AND c.LastName = 'Gonçalves'
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G15
   question: What is the average catalogue price of a track for each media type?
   category: join
@@ -149,4 +149,4 @@
     GROUP BY m.Name
     ORDER BY avg_price DESC, media_type
   author: Goutham
-  reviewer: ""
+  reviewer: Avila

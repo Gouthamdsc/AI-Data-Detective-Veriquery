@@ -11,7 +11,7 @@
     GROUP BY year
     ORDER BY year
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G17
   question: What was the revenue for each month of 2013?
   category: time_window
@@ -23,7 +23,7 @@
     GROUP BY month
     ORDER BY month
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G18
   question: Which 5 genres generated the most revenue?
   category: aggregation
@@ -37,7 +37,7 @@
     ORDER BY revenue DESC, genre
     LIMIT 5
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G19
   question: Which 5 artists generated the most revenue?
   category: aggregation
@@ -52,7 +52,7 @@
     ORDER BY revenue DESC, artist
     LIMIT 5
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G20
   question: Which 10 billing countries brought in the most revenue?
   category: aggregation
@@ -64,7 +64,7 @@
     ORDER BY revenue DESC, country
     LIMIT 10
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G21
   question: Which quarter of 2012 had the highest revenue?
   category: time_window
@@ -78,7 +78,7 @@
     ORDER BY revenue DESC
     LIMIT 1
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G22
   question: How many different customers made a purchase in 2010?
   category: time_window
@@ -88,14 +88,14 @@
     FROM Invoice
     WHERE InvoiceDate >= '2010-01-01' AND InvoiceDate < '2011-01-01'
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G23
   question: How many distinct tracks have been sold at least once?
   category: aggregation
   order_matters: false
   gold_sql: SELECT COUNT(DISTINCT TrackId) AS tracks_sold FROM InvoiceLine
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G24
   question: How much revenue came from the customers of each sales support agent?
   category: aggregation
@@ -108,7 +108,7 @@
     GROUP BY e.EmployeeId
     ORDER BY revenue DESC, agent
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G25
   question: What is the average invoice value by billing country, for countries with at least 10 invoices?
   category: aggregation
@@ -121,7 +121,7 @@
     HAVING COUNT(*) >= 10
     ORDER BY avg_invoice DESC, country
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G26
   question: Which playlists contain the most tracks?
   category: join
@@ -138,7 +138,7 @@
     WHERE tracks = (SELECT MAX(tracks) FROM p)
     ORDER BY PlaylistId
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G27
   question: Which 5 genres earned the most revenue in 2013?
   category: time_window
@@ -155,7 +155,7 @@
     ORDER BY revenue DESC, genre
     LIMIT 5
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G28
   question: How many invoices were issued in each month of 2009?
   category: time_window
@@ -167,7 +167,7 @@
     GROUP BY month
     ORDER BY month
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G29
   question: Which customers have spent more than $45 in total?
   category: aggregation
@@ -180,7 +180,7 @@
     HAVING SUM(i.Total) > 45
     ORDER BY total_spent DESC, customer
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
 - id: G30
   question: Which album generated the most revenue?
   category: aggregation
@@ -194,4 +194,4 @@
     ORDER BY revenue DESC
     LIMIT 1
   author: Goutham
-  reviewer: ""
+  reviewer: Avila
