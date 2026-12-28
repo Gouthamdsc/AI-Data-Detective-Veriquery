@@ -5,7 +5,8 @@ One interface for every model call: `provider.complete(system, user) -> LLMRespo
 Modes (LLM_PROVIDER in .env):
   openai     call the OpenAI Chat Completions API
   anthropic  call the Anthropic Messages API
-  record     call the real API (LLM_RECORD_BACKEND=openai|anthropic) AND save each response
+  gemini     call the Google Gemini API (works with a free AI Studio key)
+  record     call the real API (LLM_RECORD_BACKEND=openai|anthropic|gemini) AND save each response
   recorded   replay saved responses only; never touches the network (used by CI and tests)
 
 Every call reports tokens, latency and estimated cost, and a running spend total is
@@ -16,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -29,6 +31,24 @@ class LLMError(Exception):
 
 class CostCapExceeded(LLMError):
     pass
+
+
+class RateLimited(LLMError):
+    """HTTP 429 from the model API. `retry_after` is the wait (seconds) the API asked for."""
+
+    def __init__(self, msg: str, retry_after: float | None = None):
+        super().__init__(msg)
+        self.retry_after = retry_after
+
+
+def _parse_retry_after(header: str | None, body: str) -> float | None:
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    m = re.search(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"', body)
+    return float(m.group(1)) if m else None
 
 
 @dataclass
@@ -86,8 +106,12 @@ def _post_json(url: str, headers: dict, body: dict, timeout: float = 60.0) -> di
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        detail = e.read().decode(errors="replace")[:300]
-        raise LLMError(f"HTTP {e.code} from model API: {detail}") from e
+        body = e.read().decode(errors="replace")
+        if e.code == 429:
+            raise RateLimited("Model API rate limit reached (HTTP 429)",
+                              _parse_retry_after(e.headers.get("Retry-After") if e.headers else None,
+                                                 body)) from e
+        raise LLMError(f"HTTP {e.code} from model API: {body[:300]}") from e
     except (urllib.error.URLError, TimeoutError) as e:
         raise LLMError(f"Model API unreachable: {e}") from e
     except json.JSONDecodeError as e:
@@ -131,6 +155,64 @@ class AnthropicProvider(BaseProvider):
             return text, int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))
         except (KeyError, TypeError) as e:
             raise LLMError("Unexpected Anthropic response shape") from e
+
+
+class GeminiProvider(BaseProvider):
+    """Google Gemini API (generateContent). Works with a free Google AI Studio key.
+
+    The free tier allows only a few requests per minute, so calls are spaced by
+    `min_interval_s`, and an HTTP 429 is waited out and retried at most `max_retries`
+    times (each wait capped at 60 s). Only rate-limit errors are retried.
+    """
+
+    URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    def __init__(self, api_key: str, min_interval_s: float = 0.0, max_retries: int = 2,
+                 sleep=time.sleep, **kw):
+        super().__init__(**kw)
+        self.api_key = api_key
+        self.min_interval_s = min_interval_s
+        self.max_retries = max_retries
+        self._sleep = sleep
+        self._last_call = 0.0
+
+    def _pace(self) -> None:
+        wait = self._last_call + self.min_interval_s - time.monotonic()
+        if wait > 0:
+            self._sleep(wait)
+        self._last_call = time.monotonic()
+
+    def _call(self, system, user, temperature, max_tokens):
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            # Newer Gemini models "think" before answering and those tokens count
+            # against maxOutputTokens, so leave room for them.
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens + 4096},
+        }
+        url = self.URL.format(model=self.model)
+        for attempt in range(self.max_retries + 1):
+            self._pace()
+            try:
+                data = _post_json(url, {"x-goog-api-key": self.api_key}, body)
+                break
+            except RateLimited as e:
+                if attempt == self.max_retries:
+                    raise
+                self._sleep(min(e.retry_after or 15.0, 60.0))
+        try:
+            cand = data["candidates"][0]
+            parts = cand.get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+            u = data.get("usageMetadata", {})
+            tin = int(u.get("promptTokenCount", 0))
+            tout = int(u.get("candidatesTokenCount", 0)) + int(u.get("thoughtsTokenCount", 0))
+        except (KeyError, IndexError, TypeError) as e:
+            reason = data.get("promptFeedback", {}).get("blockReason") if isinstance(data, dict) else None
+            raise LLMError(f"Unexpected Gemini response shape{f' (blocked: {reason})' if reason else ''}") from e
+        if not text.strip():
+            raise LLMError(f"Gemini returned no text (finishReason={cand.get('finishReason')})")
+        return text, tin, tout
 
 
 class RecordedProvider(BaseProvider):
@@ -179,10 +261,16 @@ def make_provider(settings) -> BaseProvider:
         return OpenAIProvider(settings.llm_api_key, **common)
     if p == "anthropic":
         return AnthropicProvider(settings.llm_api_key, **common)
+    if p == "gemini":
+        return GeminiProvider(settings.llm_api_key, min_interval_s=settings.llm_min_interval_s, **common)
     if p == "record":
         backend = os.environ.get("LLM_RECORD_BACKEND", "openai").lower()
-        inner = (AnthropicProvider if backend == "anthropic" else OpenAIProvider)(
-            settings.llm_api_key, **common)
+        if backend == "gemini":
+            inner = GeminiProvider(settings.llm_api_key, min_interval_s=settings.llm_min_interval_s, **common)
+        elif backend == "anthropic":
+            inner = AnthropicProvider(settings.llm_api_key, **common)
+        else:
+            inner = OpenAIProvider(settings.llm_api_key, **common)
         return RecordingProvider(inner, settings.recordings_dir)
     raise ValueError(f"Unknown provider {p!r}")
 

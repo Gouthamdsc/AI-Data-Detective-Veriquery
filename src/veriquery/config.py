@@ -46,6 +46,7 @@ class Settings:
     llm_api_key: str
     llm_price_in_per_mtok: float
     llm_price_out_per_mtok: float
+    llm_min_interval_s: float
     chinook_db: Path
     app_state_db: Path
     recordings_dir: Path
@@ -60,7 +61,7 @@ class Settings:
         return {k: str(v) for k, v in d.items()}
 
 
-VALID_PROVIDERS = {"openai", "anthropic", "recorded", "record"}
+VALID_PROVIDERS = {"openai", "anthropic", "gemini", "recorded", "record"}
 
 
 def load_settings() -> Settings:
@@ -78,6 +79,7 @@ def load_settings() -> Settings:
         llm_api_key=_get("LLM_API_KEY", ""),
         llm_price_in_per_mtok=_float("LLM_PRICE_IN_PER_MTOK", 0.0),
         llm_price_out_per_mtok=_float("LLM_PRICE_OUT_PER_MTOK", 0.0),
+        llm_min_interval_s=_float("LLM_MIN_INTERVAL_S", 0.0),
         chinook_db=path("CHINOOK_DB", "data/chinook.sqlite"),
         app_state_db=path("APP_STATE_DB", "data/app_state.sqlite"),
         recordings_dir=path("RECORDINGS_DIR", "eval/recordings"),
@@ -87,6 +89,6 @@ def load_settings() -> Settings:
     )
     if s.max_rows <= 0 or s.query_timeout_s <= 0:
         raise ValueError("MAX_ROWS and QUERY_TIMEOUT_S must be positive")
-    if provider in {"openai", "anthropic", "record"} and not (s.llm_api_key and s.llm_model):
+    if provider in {"openai", "anthropic", "gemini", "record"} and not (s.llm_api_key and s.llm_model):
         raise ValueError(f"LLM_PROVIDER={provider} needs LLM_API_KEY and LLM_MODEL in .env")
     return s
