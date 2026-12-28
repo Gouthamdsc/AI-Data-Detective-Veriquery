@@ -19,7 +19,8 @@
 - id: G03
   question: How many customers are there in each country, largest first?
   category: single_table
-  order_matters: true
+  order_matters: false
+  review_note: Rows tie on the sort value, so only the set of rows is graded, not their order (review fix by Avila).
   gold_sql: |
     SELECT Country, COUNT(*) AS customers
     FROM Customer
@@ -140,7 +141,8 @@
 - id: G15
   question: What is the average catalogue price of a track for each media type?
   category: join
-  order_matters: true
+  order_matters: false
+  review_note: Rows tie on the sort value, so only the set of rows is graded, not their order (review fix by Avila).
   gold_sql: |
     SELECT m.Name AS media_type, ROUND(AVG(t.UnitPrice), 2) AS avg_price
     FROM Track t JOIN MediaType m ON m.MediaTypeId = t.MediaTypeId

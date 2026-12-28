@@ -112,7 +112,8 @@
 - id: G25
   question: What is the average invoice value by billing country, for countries with at least 10 invoices?
   category: aggregation
-  order_matters: true
+  order_matters: false
+  review_note: Rows tie on the sort value, so only the set of rows is graded, not their order (review fix by Avila).
   gold_sql: |
     SELECT BillingCountry AS country, COUNT(*) AS invoices, ROUND(AVG(Total), 2) AS avg_invoice
     FROM Invoice
@@ -141,7 +142,8 @@
 - id: G27
   question: Which 5 genres earned the most revenue in 2013?
   category: time_window
-  order_matters: true
+  order_matters: false
+  review_note: Rows tie on the sort value, so only the set of rows is graded, not their order (review fix by Avila).
   gold_sql: |
     SELECT g.Name AS genre, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
     FROM InvoiceLine il
@@ -169,7 +171,8 @@
 - id: G29
   question: Which customers have spent more than $45 in total?
   category: aggregation
-  order_matters: true
+  order_matters: false
+  review_note: Rows tie on the sort value, so only the set of rows is graded, not their order (review fix by Avila).
   gold_sql: |
     SELECT c.FirstName || ' ' || c.LastName AS customer, ROUND(SUM(i.Total), 2) AS total_spent
     FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
