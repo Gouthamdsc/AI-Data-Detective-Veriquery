@@ -31,3 +31,5 @@ Format: what was done · who · experiments/results · design changes · obstacl
 **Links**
 - Commits: see `git log --since=2026-12-10`
 - Issues: 
+
+**Model for all experiments:** gemini-3.7-flash (Gemini API, free tier), chosen 28 Dec 2026. First successful baseline answer: "How many customers do we have?" -> SELECT count(*) FROM Customer -> 59 (correct), 713+257 tokens. gemini-3.8-flash returned repeated HTTP 503 (overloaded) that evening and gemini-2.5-flash returned 404; added retries for 429/503/timeouts.
