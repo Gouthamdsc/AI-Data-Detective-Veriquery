@@ -3,6 +3,8 @@
 Day 3: schema browser - lists the tables, columns, row counts and joins of the
 connected database, so analysts can see what they can ask about.
 Day 5+: "Ask" tab runs the LLM-only baseline and shows SQL + evidence table.
+Day 7: "Gold questions" tab browses the gold set with each gold answer and, once an
+evaluation has been run, what the baseline answered and whether it matched.
 
 Run:  streamlit run src/veriquery/ui/app.py
 """
@@ -95,6 +97,78 @@ def ask_tab(settings, db_path: Path) -> None:
                f"est. cost ${run.cost_usd:.4f} · {run.latency_ms:.0f} ms")
 
 
+def gold_tab(db_path: Path) -> None:
+    import json
+
+    from veriquery.evaluation.gold import ROOT, load_gold, load_split
+
+    try:
+        questions = load_gold()
+    except Exception as e:  # malformed YAML should not break the whole app
+        st.error(f"Could not load the gold questions: {e}")
+        return
+    try:
+        split = load_split()
+        heldout = set(split["heldout"])
+    except FileNotFoundError:
+        heldout = set()
+    results = {}
+    res_file = ROOT / "eval" / "results" / "baseline_dev.jsonl"
+    if res_file.exists():
+        for line in res_file.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                results.setdefault(r["id"], r)  # first repeat
+
+    cats = sorted({q["category"] for q in questions})
+    c1, c2 = st.columns([1, 3])
+    with c1:
+        cat = st.selectbox("Category", ["all"] + cats)
+    shown = [q for q in questions if cat == "all" or q["category"] == cat]
+    overview = pd.DataFrame([{
+        "id": q["id"], "category": q["category"],
+        "split": "held-out 🔒" if q["id"] in heldout else "dev",
+        "baseline": ("✅" if results[q["id"]]["relaxed"] else "❌") if q["id"] in results else "—",
+        "reviewed by": q.get("reviewer") or "—", "question": q["question"]} for q in shown])
+    st.dataframe(overview, hide_index=True, use_container_width=True)
+    st.caption(f"{len(questions)} gold questions · {len(heldout)} held out (never used for tuning) · "
+               + (f"baseline results from `{res_file.name}`" if results else "no evaluation run yet"))
+
+    qid = st.selectbox("Open a question", [q["id"] for q in shown])
+    q = next(x for x in questions if x["id"] == qid)
+    st.markdown(f"**{q['id']} - {q['question']}**")
+    if q.get("notes"):
+        st.info(q["notes"])
+    if q.get("formula"):
+        st.markdown(f"Formula: `{q['formula']}`")
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Gold SQL**")
+        st.code(q["gold_sql"].strip(), language="sql")
+        gold = ReadOnlyExecutor(db_path).execute(q["gold_sql"])
+        st.dataframe(pd.DataFrame(gold.rows, columns=gold.columns).fillna("missing"),
+                     hide_index=True, use_container_width=True)
+    with right:
+        r = results.get(qid)
+        if qid in heldout:
+            st.markdown("**Baseline**")
+            st.write("Held-out question - only evaluated in the final run.")
+        elif r is None:
+            st.markdown("**Baseline**")
+            st.write("Not evaluated yet.")
+        else:
+            verdict = "✅ matched" if r["relaxed"] else ("⚠️ error" if r["error"] else "❌ different result")
+            st.markdown(f"**Baseline - {verdict}**")
+            st.code(r["pred_sql"] or "(no SQL)", language="sql")
+            if r["error"]:
+                st.error(r["error"])
+            elif r["pred_preview"] is not None:
+                st.caption(f"{r['pred_row_count']} rows (first 5):")
+                st.dataframe(pd.DataFrame(r["pred_preview"]), hide_index=True)
+            if r.get("answer"):
+                st.markdown(f"Answer: {r['answer']}")
+
+
 def main() -> None:
     st.title("🔎 VeriQuery")
     st.caption("AI Data Detective - every number has a receipt.")
@@ -107,7 +181,7 @@ def main() -> None:
     if not db_path.exists():
         st.error(f"Database not found at `{db_path}`. Run `make data` first.")
         return
-    tab_ask, tab_schema = st.tabs(["Ask", "Schema"])
+    tab_ask, tab_gold, tab_schema = st.tabs(["Ask", "Gold questions", "Schema"])
     with tab_schema:
         try:
             schema_tab(db_path)
@@ -115,6 +189,8 @@ def main() -> None:
             st.error(f"Could not read the database: {e}")
     with tab_ask:
         ask_tab(settings, db_path)
+    with tab_gold:
+        gold_tab(db_path)
 
 
 main()
