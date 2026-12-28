@@ -62,10 +62,13 @@ class BaselineRun:
     result: QueryResult | None = None
     answer: str | None = None
     error: str | None = None
+    error_kind: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
-    latency_ms: float = 0.0
+    latency_ms: float = 0.0     # wall-clock, including free-tier pacing waits
+    model_ms: float = 0.0       # time spent inside model calls only
+    wait_ms: float = 0.0        # deliberate pacing / retry waits
     prompt_version: str = PROMPT_VERSION
     calls: list = field(default_factory=list)
 
@@ -84,6 +87,8 @@ class Baseline:
         run.input_tokens += resp.input_tokens
         run.output_tokens += resp.output_tokens
         run.cost_usd += resp.cost_usd
+        run.model_ms += resp.latency_ms
+        run.wait_ms += resp.wait_ms
         run.calls.append(resp.latency_ms)
 
     def ask(self, question: str) -> BaselineRun:
@@ -102,6 +107,7 @@ class Baseline:
             run.answer = resp.text.strip()
         except (LLMError, ExecutorError) as e:
             run.error = f"{type(e).__name__}: {e}"
+            run.error_kind = type(e).__name__
         run.latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return run
 
@@ -121,7 +127,8 @@ def main(argv: list[str]) -> int:
         print("\nResult:\n" + rows_to_text(run.result, 20))
     print("\nAnswer:", run.answer)
     print(f"\nerror={run.error} tokens={run.input_tokens}+{run.output_tokens} "
-          f"cost=${run.cost_usd:.4f} latency={run.latency_ms}ms")
+          f"cost=${run.cost_usd:.4f} model={run.model_ms:.0f}ms "
+          f"(+{run.wait_ms:.0f}ms free-tier waits) total={run.latency_ms:.0f}ms")
     return 0 if run.ok else 1
 
 

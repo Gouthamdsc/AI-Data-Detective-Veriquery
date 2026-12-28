@@ -62,9 +62,10 @@ class LLMResponse:
     model: str
     input_tokens: int
     output_tokens: int
-    latency_ms: float
+    latency_ms: float          # time spent waiting for the model itself
     cost_usd: float
     cached: bool = False
+    wait_ms: float = 0.0       # deliberate pacing / retry waits, NOT counted in latency_ms
 
 
 def request_key(model: str, system: str, user: str, temperature: float) -> str:
@@ -81,6 +82,13 @@ class BaseProvider:
         self.cost_cap_usd = cost_cap_usd
         self.spent_usd = 0.0
         self.calls = 0
+        self._waited = 0.0
+
+    def _wait(self, seconds: float) -> None:
+        """Deliberate wait (pacing or retry back-off); excluded from reported latency."""
+        if seconds > 0:
+            getattr(self, "_sleep", time.sleep)(seconds)
+            self._waited += seconds
 
     def _cost(self, tin: int, tout: int) -> float:
         return (tin * self.price_in + tout * self.price_out) / 1_000_000
@@ -90,15 +98,23 @@ class BaseProvider:
         if self.spent_usd >= self.cost_cap_usd:
             raise CostCapExceeded(
                 f"Spending cap of ${self.cost_cap_usd:.2f} reached; no further model calls today.")
+        inner = getattr(self, "inner", None)  # RecordingProvider wraps a real provider
+        self._waited = 0.0
+        if inner is not None:
+            inner._waited = 0.0
         t0 = time.perf_counter()
         text, tin, tout = self._call(system, user, temperature, max_tokens)
+        elapsed = time.perf_counter() - t0
+        if inner is not None:
+            self._waited += inner._waited
         if not isinstance(text, str) or not text.strip():
             raise LLMError("Model returned an empty reply")
         cost = self._cost(tin, tout)
         self.spent_usd += cost
         self.calls += 1
         return LLMResponse(text, self.model, tin, tout,
-                           round((time.perf_counter() - t0) * 1000, 1), round(cost, 6))
+                           round(max(elapsed - self._waited, 0.0) * 1000, 1), round(cost, 6),
+                           wait_ms=round(self._waited * 1000, 1))
 
     def _call(self, system, user, temperature, max_tokens):  # pragma: no cover
         raise NotImplementedError
@@ -189,9 +205,7 @@ class GeminiProvider(BaseProvider):
         self._last_call = 0.0
 
     def _pace(self) -> None:
-        wait = self._last_call + self.min_interval_s - time.monotonic()
-        if wait > 0:
-            self._sleep(wait)
+        self._wait(self._last_call + self.min_interval_s - time.monotonic())
         self._last_call = time.monotonic()
 
     def _call(self, system, user, temperature, max_tokens):
@@ -211,7 +225,7 @@ class GeminiProvider(BaseProvider):
             except RateLimited as e:
                 if attempt == self.max_retries:
                     raise
-                self._sleep(min(e.retry_after or 15.0 * (attempt + 1), 60.0))
+                self._wait(min(e.retry_after or 15.0 * (attempt + 1), 60.0))
         try:
             cand = data["candidates"][0]
             parts = cand.get("content", {}).get("parts", [])
