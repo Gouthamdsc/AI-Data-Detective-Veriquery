@@ -137,19 +137,19 @@
 - id: G39
   question: In each country, who is the customer with the highest total spend?
   category: multi_step
-  order_matters: true
-  notes: Ties within a country are broken by the lower CustomerId.
+  order_matters: false
+  notes: Ties are kept - in the United Kingdom three customers share the highest spend, so all three are returned (review fix by Goutham).
   gold_sql: |
     WITH s AS (
       SELECT c.Country, c.CustomerId, c.FirstName || ' ' || c.LastName AS customer,
              SUM(i.Total) AS spent,
-             ROW_NUMBER() OVER (PARTITION BY c.Country ORDER BY SUM(i.Total) DESC, c.CustomerId) AS rn
+             RANK() OVER (PARTITION BY c.Country ORDER BY SUM(i.Total) DESC) AS rn
       FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
       GROUP BY c.CustomerId
     )
     SELECT Country AS country, customer, ROUND(spent, 2) AS total_spent
     FROM s WHERE rn = 1
-    ORDER BY country
+    ORDER BY country, customer
   author: Avila
   reviewer: ""
 - id: G40
