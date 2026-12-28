@@ -1,0 +1,76 @@
+{
+  "seed": 2026,
+  "heldout_fraction": 0.2,
+  "frozen": true,
+  "note": "Do not tune prompts on 'heldout'. Run it only with --final.",
+  "dev": [
+    "G01",
+    "G02",
+    "G03",
+    "G05",
+    "G06",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G25",
+    "G26",
+    "G28",
+    "G29",
+    "G30",
+    "G31",
+    "G33",
+    "G34",
+    "G35",
+    "G36",
+    "G37",
+    "G38",
+    "G40",
+    "G42",
+    "G43",
+    "G44",
+    "G45"
+  ],
+  "heldout": [
+    "G04",
+    "G07",
+    "G14",
+    "G19",
+    "G20",
+    "G27",
+    "G32",
+    "G39",
+    "G41"
+  ],
+  "heldout_by_category": {
+    "aggregation": [
+      "G19",
+      "G20"
+    ],
+    "join": [
+      "G14"
+    ],
+    "multi_step": [
+      "G32",
+      "G39",
+      "G41"
+    ],
+    "single_table": [
+      "G04",
+      "G07"
+    ],
+    "time_window": [
+      "G27"
+    ]
+  }
+}
