@@ -24,10 +24,11 @@ def http_429(retry_delay="7s"):
 
 def make(monkeypatch, replies, **kw):
     """GeminiProvider whose HTTP layer returns/raises the scripted replies in order."""
-    sent, sleeps = [], []
+    sent, sleeps, sent_timeouts = [], [], []
     queue = list(replies)
 
     def fake_post(url, headers, body, timeout=60.0):
+        sent_timeouts.append(timeout)
         sent.append((url, headers, body))
         r = queue.pop(0)
         if isinstance(r, Exception):
@@ -62,6 +63,43 @@ def test_429_waits_then_retries(monkeypatch):
     p, sent, sleeps = make(monkeypatch, [prov.RateLimited("429", 7.0), gemini_reply(text="ok")])
     assert p.complete("s", "u").text == "ok"
     assert len(sent) == 2 and 7.0 in sleeps
+
+
+def test_503_overloaded_is_retried_with_growing_waits(monkeypatch):
+    def fake_urlopen(req, timeout=60):
+        body = b'{"error": {"code": 503, "status": "UNAVAILABLE"}}'
+        raise urllib.error.HTTPError("u", 503, "Unavailable", {}, io.BytesIO(body))
+
+    monkeypatch.setattr(prov.urllib.request, "urlopen", fake_urlopen)
+    sleeps = []
+    p = GeminiProvider("k", model="m", sleep=sleeps.append, max_retries=3)
+    with pytest.raises(RateLimited, match="overloaded"):
+        p.complete("s", "u")
+    assert sleeps == [15.0, 30.0, 45.0]
+
+
+def test_timeout_is_retried(monkeypatch):
+    def fake_urlopen(req, timeout=60):
+        raise TimeoutError("The read operation timed out")
+
+    monkeypatch.setattr(prov.urllib.request, "urlopen", fake_urlopen)
+    sleeps = []
+    p = GeminiProvider("k", model="m", sleep=sleeps.append, max_retries=2)
+    with pytest.raises(RateLimited, match="timeout"):
+        p.complete("s", "u")
+    assert sleeps == [15.0, 30.0]
+
+
+def test_calls_wait_up_to_two_minutes(monkeypatch):
+    seen = {}
+
+    def fake_post(url, headers, body, timeout=60.0):
+        seen["timeout"] = timeout
+        return gemini_reply()
+
+    monkeypatch.setattr(prov, "_post_json", fake_post)
+    GeminiProvider("k", model="m").complete("s", "u")
+    assert seen["timeout"] == 120.0
 
 
 def test_429_gives_up_after_max_retries(monkeypatch):

@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -34,7 +35,11 @@ class CostCapExceeded(LLMError):
 
 
 class RateLimited(LLMError):
-    """HTTP 429 from the model API. `retry_after` is the wait (seconds) the API asked for."""
+    """A temporary model-API failure: HTTP 429 (too many requests), HTTP 503
+    (overloaded) or a timeout.
+
+    All are safe to retry: a model call changes nothing in any database. `retry_after` is the wait (seconds) the API asked for.
+    """
 
     def __init__(self, msg: str, retry_after: float | None = None):
         super().__init__(msg)
@@ -107,12 +112,17 @@ def _post_json(url: str, headers: dict, body: dict, timeout: float = 60.0) -> di
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")
-        if e.code == 429:
-            raise RateLimited("Model API rate limit reached (HTTP 429)",
+        if e.code in (429, 503):
+            what = "rate limit reached" if e.code == 429 else "temporarily overloaded"
+            raise RateLimited(f"Model API {what} (HTTP {e.code})",
                               _parse_retry_after(e.headers.get("Retry-After") if e.headers else None,
                                                  body)) from e
         raise LLMError(f"HTTP {e.code} from model API: {body[:300]}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
+    except (TimeoutError, socket.timeout) as e:
+        raise RateLimited(f"Model API did not answer within {timeout:.0f}s (timeout)") from e
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (TimeoutError, socket.timeout)):
+            raise RateLimited(f"Model API did not answer within {timeout:.0f}s (timeout)") from e
         raise LLMError(f"Model API unreachable: {e}") from e
     except json.JSONDecodeError as e:
         raise LLMError("Model API returned malformed JSON") from e
@@ -161,16 +171,18 @@ class GeminiProvider(BaseProvider):
     """Google Gemini API (generateContent). Works with a free Google AI Studio key.
 
     The free tier allows only a few requests per minute, so calls are spaced by
-    `min_interval_s`, and an HTTP 429 is waited out and retried at most `max_retries`
-    times (each wait capped at 60 s). Only rate-limit errors are retried.
+    `min_interval_s`. HTTP 429 (rate limit), 503 (overloaded) and timeouts are waited out and
+    retried at most `max_retries` times, waiting longer each time (capped at 60 s).
+    Other errors are never retried.
     """
 
     URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-    def __init__(self, api_key: str, min_interval_s: float = 0.0, max_retries: int = 2,
-                 sleep=time.sleep, **kw):
+    def __init__(self, api_key: str, min_interval_s: float = 0.0, max_retries: int = 3,
+                 timeout_s: float = 120.0, sleep=time.sleep, **kw):
         super().__init__(**kw)
         self.api_key = api_key
+        self.timeout_s = timeout_s
         self.min_interval_s = min_interval_s
         self.max_retries = max_retries
         self._sleep = sleep
@@ -194,12 +206,12 @@ class GeminiProvider(BaseProvider):
         for attempt in range(self.max_retries + 1):
             self._pace()
             try:
-                data = _post_json(url, {"x-goog-api-key": self.api_key}, body)
+                data = _post_json(url, {"x-goog-api-key": self.api_key}, body, timeout=self.timeout_s)
                 break
             except RateLimited as e:
                 if attempt == self.max_retries:
                     raise
-                self._sleep(min(e.retry_after or 15.0, 60.0))
+                self._sleep(min(e.retry_after or 15.0 * (attempt + 1), 60.0))
         try:
             cand = data["candidates"][0]
             parts = cand.get("content", {}).get("parts", [])
