@@ -56,16 +56,17 @@ def done_keys(out: Path) -> set[tuple[str, int]]:
     return keys
 
 
-def score_one(system, gold_exec: ReadOnlyExecutor, q: dict, repeat: int, split_name: str) -> dict:
+def score_one(system, gold_exec: ReadOnlyExecutor, q: dict, repeat: int, split_name: str,
+              sql_only: bool = False) -> dict:
     gold = gold_exec.execute(q["gold_sql"])
     t0 = time.perf_counter()
-    run = system.ask(q["question"])
+    run = system.ask(q["question"], answer=not sql_only)
     wall_ms = round((time.perf_counter() - t0) * 1000, 1)
     om = bool(q.get("order_matters", False))
     rec = {
         "id": q["id"], "category": q["category"], "split": split_name, "repeat": repeat,
         "question": q["question"], "gold_sql": q["gold_sql"].strip(), "pred_sql": run.sql,
-        "answer": run.answer, "error": run.error, "error_kind": run.error_kind,
+        "answer": run.answer, "sql_only": sql_only, "error": run.error, "error_kind": run.error_kind,
         "gold_hash": fingerprint(gold.columns, gold.rows, om), "gold_row_count": len(gold.rows),
         "pred_hash": None, "pred_row_count": None, "pred_preview": None,
         "strict": False, "relaxed": False,
@@ -83,7 +84,7 @@ def score_one(system, gold_exec: ReadOnlyExecutor, q: dict, repeat: int, split_n
 
 
 def run_eval(system, gold_exec: ReadOnlyExecutor, questions: list[dict], split_name: str,
-             repeats: int, out: Path, log=print) -> dict:
+             repeats: int, out: Path, log=print, sql_only: bool = False) -> dict:
     """Run and append records to `out`. Returns {'written', 'skipped', 'stopped'}."""
     out.parent.mkdir(parents=True, exist_ok=True)
     already = done_keys(out)
@@ -94,7 +95,7 @@ def run_eval(system, gold_exec: ReadOnlyExecutor, questions: list[dict], split_n
                 if (q["id"], repeat) in already:
                     skipped += 1
                     continue
-                rec = score_one(system, gold_exec, q, repeat, split_name)
+                rec = score_one(system, gold_exec, q, repeat, split_name, sql_only)
                 if rec["error_kind"] in STOP_KINDS:
                     log(f"\nStopped at {q['id']} (repeat {repeat}): {rec['error']}\n"
                         f"Nothing was recorded for it. Run again later with --resume.")
@@ -121,6 +122,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="", help="results .jsonl (default eval/results/<system>_<split>.jsonl)")
     ap.add_argument("--resume", action="store_true", help="continue an existing results file")
     ap.add_argument("--final", action="store_true", help="required to run the frozen held-out split")
+    ap.add_argument("--sql-only", action="store_true",
+                    help="skip the prose-answer call (halves API requests; accuracy grades SQL only)")
+    ap.add_argument("--ids", default="", help="comma-separated gold ids to run, e.g. G01,G02")
     a = ap.parse_args(argv)
 
     if a.split in ("heldout", "all") and not a.final:
@@ -134,6 +138,9 @@ def main(argv=None) -> int:
               "Set LLM_PROVIDER=record (with LLM_RECORD_BACKEND=gemini) for the first run.")
         return 2
     questions = select(load_gold(), load_split(), a.split)
+    if a.ids:
+        wanted = {x.strip().upper() for x in a.ids.split(",") if x.strip()}
+        questions = [q for q in questions if q["id"] in wanted]
     if a.limit:
         questions = questions[: a.limit]
 
@@ -142,21 +149,25 @@ def main(argv=None) -> int:
         print(f"{out} already exists. Use --resume to continue it, or --out for a new file.")
         return 2
 
+    meta_file = out.with_suffix(".meta.json")
     meta = {
         "system": a.system, "split": a.split, "repeats": a.repeats, "questions": len(questions),
         "model": s.llm_model, "provider": s.llm_provider, "prompt_version": PROMPT_VERSION,
-        "git_commit": _git_commit(), "chinook_sha256_16": _file_hash(s.chinook_db),
+        "sql_only": a.sql_only, "git_commit": _git_commit(), "chinook_sha256_16": _file_hash(s.chinook_db),
         "started_at": dt.datetime.now().isoformat(timespec="seconds"),
         "settings": s.public_dict(),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
+    # Keep a history of every run segment (first run + each --resume) for reproducibility.
+    history = json.loads(meta_file.read_text()).get("segments", []) if meta_file.exists() else []
+    meta["segments"] = history + [{k: meta[k] for k in ("started_at", "git_commit", "sql_only", "model")}]
+    meta_file.write_text(json.dumps(meta, indent=2))
     print(f"Running {a.system} on {len(questions)} {a.split} questions x {a.repeats} "
           f"with {s.llm_model or s.llm_provider} -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
 
     exec_ = ReadOnlyExecutor(s.chinook_db, s.max_rows, s.query_timeout_s)
     system = Baseline(make_provider(s), exec_)
-    res = run_eval(system, exec_, questions, a.split, a.repeats, out)
+    res = run_eval(system, exec_, questions, a.split, a.repeats, out, sql_only=a.sql_only)
     print(f"\nwritten {res['written']}, already done {res['skipped']}"
           + (" - STOPPED early, resume later" if res["stopped"] else " - complete"))
     print(f"Make the report:  PYTHONPATH=src python -m veriquery.evaluation.report {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")

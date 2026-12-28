@@ -94,3 +94,14 @@ def test_model_latency_excludes_waits(tiny_db):
 
     r = Slow(["hi"]).complete("s", "u")
     assert r.wait_ms == 0.0 and r.latency_ms >= 0.0
+
+
+def test_sql_only_makes_one_call_per_question(tiny_db, tmp_path):
+    p = FakeProvider([sql("SELECT COUNT(*) FROM Customer"),
+                      sql("SELECT c.Country, SUM(i.Total) FROM Invoice i JOIN Customer c "
+                          "ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY 2 DESC")])
+    ex = ReadOnlyExecutor(tiny_db)
+    out = tmp_path / "r.jsonl"
+    run_eval(Baseline(p, ex), ex, QS, "dev", 1, out, log=lambda *a: None, sql_only=True)
+    recs = [json.loads(l) for l in out.read_text().splitlines()]
+    assert p.calls == 2 and all(r["relaxed"] and r["answer"] is None and r["sql_only"] for r in recs)

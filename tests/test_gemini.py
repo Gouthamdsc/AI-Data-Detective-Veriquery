@@ -149,3 +149,19 @@ def test_settings_build_a_gemini_provider(monkeypatch):
     monkeypatch.setenv("LLM_MIN_INTERVAL_S", "13")
     p = make_provider(load_settings())
     assert isinstance(p, GeminiProvider) and p.min_interval_s == 13.0
+
+
+def test_time_of_failed_attempts_is_not_model_latency(monkeypatch):
+    import time as _t
+    calls = {"n": 0}
+
+    def fake_post(url, headers, body, timeout=60.0):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            _t.sleep(0.2)                      # a slow attempt that then fails
+            raise RateLimited("timeout", 0.0)
+        return gemini_reply()
+
+    monkeypatch.setattr(prov, "_post_json", fake_post)
+    r = GeminiProvider("k", model="m", sleep=lambda s: None).complete("s", "u")
+    assert r.wait_ms >= 200 and r.latency_ms < 100

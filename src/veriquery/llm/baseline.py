@@ -91,7 +91,9 @@ class Baseline:
         run.wait_ms += resp.wait_ms
         run.calls.append(resp.latency_ms)
 
-    def ask(self, question: str) -> BaselineRun:
+    def ask(self, question: str, answer: bool = True) -> BaselineRun:
+        """answer=False skips the second model call (the prose answer). Execution
+        accuracy only grades the SQL, so evaluations can halve their API requests."""
         run = BaselineRun(question)
         t0 = time.perf_counter()
         try:
@@ -100,6 +102,9 @@ class Baseline:
             self._track(run, resp)
             run.sql = extract_sql(resp.text)
             run.result = self.executor.execute(run.sql)
+            if not answer:
+                run.latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+                return run
             resp = self.provider.complete(
                 ANSWER_SYSTEM,
                 f"Question: {question}\n\nSQL:\n{run.sql}\n\nResult:\n{rows_to_text(run.result)}")

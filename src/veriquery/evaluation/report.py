@@ -76,6 +76,9 @@ def render(recs: list[dict], meta: dict, title: str) -> str:
     if meta:
         L += [f"- **Model:** {meta.get('model') or '—'} via `{meta.get('provider')}` · prompt `{meta.get('prompt_version')}`",
               f"- **Split:** {meta.get('split')} ({meta.get('questions')} questions) × {meta.get('repeats')} repeat(s)",
+              f"- **Run segments:** {len(meta.get('segments', [])) or 1}"
+              + (" · prose answers skipped for some/all questions (`--sql-only`); accuracy grades SQL only"
+                 if any(r.get('sql_only') for r in recs) else ""),
               f"- **Code:** commit `{meta.get('git_commit')}` · Chinook sha256 `{meta.get('chinook_sha256_16')}` · started {meta.get('started_at')}",
               ""]
     L += ["## Headline", "",

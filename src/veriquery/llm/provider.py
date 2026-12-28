@@ -219,10 +219,14 @@ class GeminiProvider(BaseProvider):
         url = self.URL.format(model=self.model)
         for attempt in range(self.max_retries + 1):
             self._pace()
+            t_try = time.monotonic()
             try:
                 data = _post_json(url, {"x-goog-api-key": self.api_key}, body, timeout=self.timeout_s)
                 break
             except RateLimited as e:
+                # Time burnt by a failed attempt (e.g. a 120 s timeout) is retry overhead,
+                # not model latency, so it is booked as waiting.
+                self._waited += time.monotonic() - t_try
                 if attempt == self.max_retries:
                     raise
                 self._wait(min(e.retry_after or 15.0 * (attempt + 1), 60.0))
